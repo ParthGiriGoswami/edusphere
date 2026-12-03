@@ -1,0 +1,42 @@
+name: EduSphere CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-and-api-checks:
+    name: TypeScript, Build & API Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  python-analytics-checks:
+    name: Python FastAPI Analytics & Grading Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -r services/analytics/requirements.txt
+          pytest services/analytics/tests -v
+
+  container-build:
+    name: Docker Image Build Verification
+    needs: [web-and-api-checks, python-analytics-checks]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build

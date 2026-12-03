@@ -1,0 +1,10 @@
+node_modules
+dist
+data/*.db*
+.git
+.env
+.env.local
+coverage
+__pycache__
+.pytest_cache
+*.log

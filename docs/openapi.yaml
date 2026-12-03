@@ -1,0 +1,144 @@
+openapi: 3.1.0
+info:
+  title: EduSphere LMS API
+  version: 1.0.0
+  description: Production REST API for course authoring, sequential learning progression, deterministic assessments, rubric grading, and server-verified certificates.
+servers:
+  - url: /api
+paths:
+  /health:
+    get:
+      summary: Service health probe
+      responses:
+        "200":
+          description: Healthy
+  /ready:
+    get:
+      summary: Readiness probe verifying DB connectivity
+      responses:
+        "200":
+          description: Ready
+  /v1/auth/login:
+    post:
+      summary: Authenticate user and issue revocable Bearer session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200":
+          description: Authenticated session token and user profile
+        "401":
+          description: Invalid credentials
+  /v1/courses:
+    get:
+      summary: List published courses with pagination, filters, and learner progress
+      parameters:
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: Paginated course catalog
+    post:
+      summary: Create a new draft course (instructor, course_author, administrator)
+      responses:
+        "201":
+          description: Draft course created
+  /v1/courses/{courseId}:
+    get:
+      summary: Retrieve course hierarchy, sequential lesson lock state, assessments, assignments, and eligibility
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Course workspace payload
+  /v1/enrollments:
+    post:
+      summary: Enroll in a free course after prerequisite verification
+      responses:
+        "201":
+          description: Enrollment created
+        "402":
+          description: Payment required for paid course
+        "403":
+          description: Prerequisite course not completed
+        "409":
+          description: Already enrolled
+  /v1/payments/checkout:
+    post:
+      summary: Execute idempotent sandbox payment checkout and HMAC webhook verification
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+      responses:
+        "201":
+          description: Payment verified and enrollment activated
+  /v1/lessons/{lessonId}/complete:
+    post:
+      summary: Mark sequential lesson complete (enforces prior required lessons)
+      responses:
+        "200":
+          description: Lesson completed
+        "403":
+          description: Lesson locked until prior required lesson completes
+  /v1/assessments/{assessmentId}/attempts:
+    post:
+      summary: Submit MCQ assessment attempt with atomic attempt cap and deterministic grading
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+      responses:
+        "201":
+          description: Attempt graded
+        "403":
+          description: Attempt limit reached or not enrolled
+  /v1/assignments/{assignmentId}/submissions:
+    post:
+      summary: Submit assignment notes and optional sandbox storage artifact
+      responses:
+        "201":
+          description: Submission recorded
+  /v1/submissions/{submissionId}/grade:
+    post:
+      summary: Grade assignment submission by rubric (instructor, assessor, administrator)
+      responses:
+        "200":
+          description: Rubric grade recorded
+  /v1/certificates/issue:
+    post:
+      summary: Issue official certificate after server-side eligibility verification
+      responses:
+        "201":
+          description: Certificate issued
+        "422":
+          description: Eligibility requirements not met
+  /v1/certificates/verify/{code}:
+    get:
+      summary: Public certificate verification lookup
+      responses:
+        "200":
+          description: Verification details
+  /v1/analytics/cohorts:
+    get:
+      summary: Cohort completion and transparent at-risk indicators (staff only)
+      responses:
+        "200":
+          description: Cohort analytics summary

@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "EduSphere LMS API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Login (Learner)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"maya.lin@edusphere.edu\",\n  \"password\": \"EduSphere#2026\"\n}"
+        },
+        "url": "{{baseUrl}}/v1/auth/login"
+      }
+    },
+    {
+      "name": "List Courses",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/v1/courses"
+      }
+    },
+    {
+      "name": "Submit Assessment Attempt (Idempotent)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Idempotency-Key", "value": "demo-attempt-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answers\": {\n    \"q-ds-1\": 1,\n    \"q-ds-2\": 1,\n    \"q-ds-3\": 1,\n    \"q-ds-4\": 2\n  }\n}"
+        },
+        "url": "{{baseUrl}}/v1/assessments/asmt-ds-1/attempts"
+      }
+    },
+    {
+      "name": "Verify Certificate",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/certificates/verify/EDU-2026-FS01"
+      }
+    }
+  ]
+}

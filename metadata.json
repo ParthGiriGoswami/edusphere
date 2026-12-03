@@ -1,0 +1,8 @@
+{
+  "name": "EduSphere LMS",
+  "description": "Production-ready Learning Management, Course Authoring, Assessment & Analytics Platform with dual-theme UI and containerized architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
